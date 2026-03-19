@@ -26,7 +26,12 @@ SECRET_KEY = "django-insecure-m=0q_^s_9(mze(&_u-y*&l#bkv_de8j_it9v60f3)&9@**e6*0
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [
+    'token.byteboot.in',
+    'www.token.byteboot.in',
+    '127.0.0.1',
+    'localhost',
+]
 
 
 # Application definition
@@ -81,9 +86,14 @@ WSGI_APPLICATION = "tokensystem.wsgi.application"
 ASGI_APPLICATION = "tokensystem.asgi.application"
 
 # Django Channels Configuration
+# InMemoryChannelLayer ONLY works with a single Daphne process.
+# For production with Nginx + multi-process Daphne, you MUST use Redis:
 CHANNEL_LAYERS = {
     "default": {
-        "BACKEND": "channels.layers.InMemoryChannelLayer",
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [("127.0.0.1", 6379)],
+        },
     },
 }
 
@@ -134,9 +144,9 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = "static/"
-STATICFILES_DIRS = [
-    BASE_DIR / "static",
-]
+STATIC_ROOT = BASE_DIR / "staticfiles"   # For collectstatic in production
+_static_dir = BASE_DIR / "static"
+STATICFILES_DIRS = [_static_dir] if _static_dir.exists() else []
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
