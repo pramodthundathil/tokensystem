@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+
+{% block title %}System Configuration | Token System{% endblock %}
+{% block page_title %}System Configuration{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <div class="flex items-center justify-between">
+        <div>
+            <h2 class="text-xl font-bold text-gray-900 leading-tight">App Interface & Styling</h2>
+            <p class="text-sm font-medium text-gray-500 mt-1">Configure globals and customize the look and feel of external displays.</p>
+        </div>
+        <div class="hidden sm:flex items-center space-x-2 bg-white px-3 py-1.5 rounded-full border border-gray-200 shadow-sm text-xs font-bold text-gray-500 uppercase tracking-wide">
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+            </span>
+            <span>Live Sync Active</span>
+        </div>
+    </div>
+</div>
+
+<form method="POST" action="{% url 'admin_config' %}">
+    {% csrf_token %}
+    <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden mb-10 transition-shadow hover:shadow-md">
+        <div class="p-6 md:p-8 space-y-10">
+            <!-- Queue Settings -->
+            <div>
+                <h4 class="text-md font-bold text-gray-900 mb-5 pb-2 border-b border-gray-100 flex items-center">
+                    <svg class="w-5 h-5 mr-2 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                    Global Queue Behavior
+                </h4>
+                <div class="flex flex-col md:flex-row md:items-center gap-4 max-w-3xl">
+                    <label class="font-semibold text-sm text-gray-700 w-56 shrink-0">Queue Dispatch Mode</label>
+                    <select name="queue_mode" class="block w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary p-2.5 font-medium transition-colors shadow-sm hover:border-gray-400">
+                        <option value="SINGLE" {% if config.queue_mode == 'SINGLE' %}selected{% endif %}>Single Counter (Global Call)</option>
+                        <option value="MULTI" {% if config.queue_mode == 'MULTI' %}selected{% endif %}>Multiple Counters (Specific Desk Call)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Web/TV Settings -->
+            <div class="bg-indigo-50/30 p-6 rounded-2xl border border-indigo-100/50 shadow-inner">
+                <h4 class="text-md font-bold text-indigo-900 mb-2 flex items-center">
+                    <svg class="w-5 h-5 mr-2 text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                    Main Waiting Area Display (Web/TV)
+                </h4>
+                <p class="text-sm text-indigo-600/80 mb-6 font-medium">Configure visuals dynamically updated onto Android TV screens.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Selects -->
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block mb-2 text-sm font-bold text-gray-700">Background Type</label>
+                            <select name="tv_background_type" class="block w-full bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary p-2.5 font-medium transition-colors shadow-sm">
+                                <option value="SOLID" {% if config.tv_background_type == 'SOLID' %}selected{% endif %}>Solid Color</option>
+                                <option value="GRADIENT" {% if config.tv_background_type == 'GRADIENT' %}selected{% endif %}>Gradient</option>
+                                <option value="PREBUILT" {% if config.tv_background_type == 'PREBUILT' %}selected{% endif %}>Prebuilt Theme</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block mb-2 text-sm font-bold text-gray-700">Prebuilt Theme <span class="text-xs text-gray-400 font-normal ml-1">(Optional)</span></label>
+                            <select name="tv_prebuilt_theme" class="block w-full bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary p-2.5 font-medium transition-colors shadow-sm">
+                                <option value="DEFAULT" {% if config.tv_prebuilt_theme == 'DEFAULT' %}selected{% endif %}>Default Blue</option>
+                                <option value="DARK" {% if config.tv_prebuilt_theme == 'DARK' %}selected{% endif %}>Dark Mode</option>
+                                <option value="OCEAN" {% if config.tv_prebuilt_theme == 'OCEAN' %}selected{% endif %}>Ocean Breeze</option>
+                                <option value="FOREST" {% if config.tv_prebuilt_theme == 'FOREST' %}selected{% endif %}>Forest Green</option>
+                                <option value="SUNSET" {% if config.tv_prebuilt_theme == 'SUNSET' %}selected{% endif %}>Sunset Orange</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block mb-2 text-sm font-bold text-gray-700">Gradient Flow Direction</label>
+                            <select name="tv_gradient_direction" class="block w-full bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary p-2.5 font-medium transition-colors shadow-sm">
+                                <option value="to right" {% if config.tv_gradient_direction == 'to right' %}selected{% endif %}>Left To Right</option>
+                                <option value="to bottom" {% if config.tv_gradient_direction == 'to bottom' %}selected{% endif %}>Top To Bottom</option>
+                                <option value="to bottom right" {% if config.tv_gradient_direction == 'to bottom right' %}selected{% endif %}>Top-Left To Bottom-Right</option>
+                                <option value="to top right" {% if config.tv_gradient_direction == 'to top right' %}selected{% endif %}>Bottom-Left To Top-Right</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Color Pickers 1 -->
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block mb-2 text-sm font-bold text-gray-700">Primary Color</label>
+                            <div class="flex items-center justify-between bg-white p-1 rounded-lg border border-gray-200 shadow-sm focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all pr-3 hover:border-gray-300 cursor-pointer">
+                                <input type="color" name="tv_primary_color" value="{{ config.tv_primary_color }}" class="h-10 w-14 rounded cursor-pointer border-0 p-0 bg-transparent shrink-0">
+                                <span class="text-sm font-mono font-semibold text-gray-600 uppercase">{{ config.tv_primary_color|default:"#ffffff" }}</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block mb-2 text-sm font-bold text-gray-700">Secondary Color (Gradient)</label>
+                            <div class="flex items-center justify-between bg-white p-1 rounded-lg border border-gray-200 shadow-sm focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all pr-3 hover:border-gray-300 cursor-pointer">
+                                <input type="color" name="tv_secondary_color" value="{{ config.tv_secondary_color }}" class="h-10 w-14 rounded cursor-pointer border-0 p-0 bg-transparent shrink-0">
+                                <span class="text-sm font-mono font-semibold text-gray-600 uppercase">{{ config.tv_secondary_color|default:"#f3f4f6" }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Color Pickers 2 -->
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block mb-2 text-sm font-bold text-gray-700">Component Form/Card</label>
+                            <div class="flex items-center justify-between bg-white p-1 rounded-lg border border-gray-200 shadow-sm focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all pr-3 hover:border-gray-300 cursor-pointer">
+                                <input type="color" name="tv_form_color" value="{{ config.tv_form_color }}" class="h-10 w-14 rounded cursor-pointer border-0 p-0 bg-transparent shrink-0">
+                                <span class="text-sm font-mono font-semibold text-gray-600 uppercase">{{ config.tv_form_color|default:"#ffffff" }}</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block mb-2 text-sm font-bold text-gray-700">Main Text & Typography</label>
+                            <div class="flex items-center justify-between bg-white p-1 rounded-lg border border-gray-200 shadow-sm focus-within:border-primary focus-within:ring-1 focus-within:ring-primary transition-all pr-3 hover:border-gray-300 cursor-pointer">
+                                <input type="color" name="tv_text_color" value="{{ config.tv_text_color }}" class="h-10 w-14 rounded cursor-pointer border-0 p-0 bg-transparent shrink-0">
+                                <span class="text-sm font-mono font-semibold text-gray-600 uppercase">{{ config.tv_text_color|default:"#000000" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dispenser Settings -->
+            <div class="bg-emerald-50/30 p-6 rounded-2xl border border-emerald-100/50 shadow-inner">
+                <h4 class="text-md font-bold text-emerald-900 mb-2 flex items-center">
+                    <svg class="w-5 h-5 mr-2 text-emerald-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+                    Token Dispenser Tablet
+                </h4>
+                <p class="text-sm text-emerald-600/80 mb-6 font-medium">Configure colors generated directly on the ticket emitting kiosks.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Selects -->
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block mb-2 text-sm font-bold text-gray-700">Background Type</label>
+                            <select name="dispenser_background_type" class="block w-full bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 p-2.5 font-medium transition-colors shadow-sm">
+                                <option value="SOLID" {% if config.dispenser_background_type == 'SOLID' %}selected{% endif %}>Solid Color</option>
+                                <option value="GRADIENT" {% if config.dispenser_background_type == 'GRADIENT' %}selected{% endif %}>Gradient</option>
+                                <option value="PREBUILT" {% if config.dispenser_background_type == 'PREBUILT' %}selected{% endif %}>Prebuilt Theme</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block mb-2 text-sm font-bold text-gray-700">Prebuilt Theme</label>
+                            <select name="dispenser_prebuilt_theme" class="block w-full bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 p-2.5 font-medium transition-colors shadow-sm">
+                                <option value="DEFAULT" {% if config.dispenser_prebuilt_theme == 'DEFAULT' %}selected{% endif %}>Default Blue</option>
+                                <option value="DARK" {% if config.dispenser_prebuilt_theme == 'DARK' %}selected{% endif %}>Dark Mode</option>
+                                <option value="OCEAN" {% if config.dispenser_prebuilt_theme == 'OCEAN' %}selected{% endif %}>Ocean Breeze</option>
+                                <option value="FOREST" {% if config.dispenser_prebuilt_theme == 'FOREST' %}selected{% endif %}>Forest Green</option>
+                                <option value="SUNSET" {% if config.dispenser_prebuilt_theme == 'SUNSET' %}selected{% endif %}>Sunset Orange</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block mb-2 text-sm font-bold text-gray-700">Gradient Flow Direction</label>
+                            <select name="dispenser_gradient_direction" class="block w-full bg-white border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-emerald-500 focus:border-emerald-500 p-2.5 font-medium transition-colors shadow-sm">
+                                <option value="to right" {% if config.dispenser_gradient_direction == 'to right' %}selected{% endif %}>Left To Right</option>
+                                <option value="to bottom" {% if config.dispenser_gradient_direction == 'to bottom' %}selected{% endif %}>Top To Bottom</option>
+                                <option value="to bottom right" {% if config.dispenser_gradient_direction == 'to bottom right' %}selected{% endif %}>Top-Left To Bottom-Right</option>
+                                <option value="to top right" {% if config.dispenser_gradient_direction == 'to top right' %}selected{% endif %}>Bottom-Left To Top-Right</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Color Pickers 1 -->
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block mb-2 text-sm font-bold text-gray-700">Primary Color</label>
+                            <div class="flex items-center justify-between bg-white p-1 rounded-lg border border-gray-200 shadow-sm focus-within:border-emerald-500 focus-within:ring-1 focus-within:ring-emerald-500 transition-all pr-3 hover:border-gray-300 cursor-pointer">
+                                <input type="color" name="dispenser_primary_color" value="{{ config.dispenser_primary_color }}" class="h-10 w-14 rounded cursor-pointer border-0 p-0 bg-transparent shrink-0">
+                                <span class="text-sm font-mono font-semibold text-gray-600 uppercase">{{ config.dispenser_primary_color|default:"#ffffff" }}</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block mb-2 text-sm font-bold text-gray-700">Secondary Color (Gradient)</label>
+                            <div class="flex items-center justify-between bg-white p-1 rounded-lg border border-gray-200 shadow-sm focus-within:border-emerald-500 focus-within:ring-1 focus-within:ring-emerald-500 transition-all pr-3 hover:border-gray-300 cursor-pointer">
+                                <input type="color" name="dispenser_secondary_color" value="{{ config.dispenser_secondary_color }}" class="h-10 w-14 rounded cursor-pointer border-0 p-0 bg-transparent shrink-0">
+                                <span class="text-sm font-mono font-semibold text-gray-600 uppercase">{{ config.dispenser_secondary_color|default:"#f3f4f6" }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Color Pickers 2 -->
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block mb-2 text-sm font-bold text-gray-700">Button/Card Component</label>
+                            <div class="flex items-center justify-between bg-white p-1 rounded-lg border border-gray-200 shadow-sm focus-within:border-emerald-500 focus-within:ring-1 focus-within:ring-emerald-500 transition-all pr-3 hover:border-gray-300 cursor-pointer">
+                                <input type="color" name="dispenser_form_color" value="{{ config.dispenser_form_color }}" class="h-10 w-14 rounded cursor-pointer border-0 p-0 bg-transparent shrink-0">
+                                <span class="text-sm font-mono font-semibold text-gray-600 uppercase">{{ config.dispenser_form_color|default:"#ffffff" }}</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block mb-2 text-sm font-bold text-gray-700">Main Text & Typography</label>
+                            <div class="flex items-center justify-between bg-white p-1 rounded-lg border border-gray-200 shadow-sm focus-within:border-emerald-500 focus-within:ring-1 focus-within:ring-emerald-500 transition-all pr-3 hover:border-gray-300 cursor-pointer">
+                                <input type="color" name="dispenser_text_color" value="{{ config.dispenser_text_color }}" class="h-10 w-14 rounded cursor-pointer border-0 p-0 bg-transparent shrink-0">
+                                <span class="text-sm font-mono font-semibold text-gray-600 uppercase">{{ config.dispenser_text_color|default:"#000000" }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Footer / Submit -->
+        <div class="bg-gray-50 px-8 py-5 border-t border-gray-200 flex items-center justify-between sticky bottom-0 z-10 transition-colors">
+            <span class="text-sm font-bold text-gray-500 hidden sm:block">Configuration deploys to active devices within 60 seconds.</span>
+            <button type="submit" class="bg-primary hover:bg-indigo-700 text-white font-bold py-3.5 px-10 rounded-xl shadow-lg shadow-indigo-500/30 transform hover:-translate-y-0.5 transition-all outline-none focus:ring-4 focus:ring-primary/20 flex items-center w-full sm:w-auto justify-center group">
+                <svg class="w-5 h-5 mr-2 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                Deploy Configuration
+            </button>
+        </div>
+    </div>
+</form>
+
+<style>
+/* Clean up webkit color picker styling for a premium look */
+input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+}
+input[type="color"]::-webkit-color-swatch {
+    border: none;
+    border-radius: 6px;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1);
+}
+input[type="color"] {
+    -webkit-appearance: none;
+    appearance: none;
+    border: none;
+}
+</style>
+{% endblock %}

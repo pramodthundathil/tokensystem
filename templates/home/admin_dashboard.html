@@ -1,0 +1,195 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | Token System{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<!-- Stat Cards Section -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+    <!-- Stat Card 1 -->
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow relative overflow-hidden group">
+        <div class="absolute right-0 top-0 h-full w-24 bg-gradient-to-l from-indigo-50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+        <div class="flex justify-between items-start mb-4 relative z-10">
+            <div>
+                <p class="text-sm font-bold text-gray-500 uppercase tracking-widest mb-1">Total Issued</p>
+                <h3 class="text-3xl font-extrabold text-gray-900">{{ total_issued }}</h3>
+            </div>
+            <div class="h-12 w-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl shadow-inner border border-indigo-100/50">
+                🎫
+            </div>
+        </div>
+        <div class="text-sm font-medium text-green-600 flex items-center relative z-10">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+            +12% from yesterday
+        </div>
+    </div>
+
+    <!-- Stat Card 2 -->
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow relative overflow-hidden group">
+        <div class="absolute right-0 top-0 h-full w-24 bg-gradient-to-l from-emerald-50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+        <div class="flex justify-between items-start mb-4 relative z-10">
+            <div>
+                <p class="text-sm font-bold text-gray-500 uppercase tracking-widest mb-1">Served</p>
+                <h3 class="text-3xl font-extrabold text-gray-900">{{ served }}</h3>
+            </div>
+            <div class="h-12 w-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-inner border border-emerald-100/50">
+                ✅
+            </div>
+        </div>
+        <div class="text-sm font-medium text-emerald-600 flex items-center relative z-10">
+            <div class="w-full bg-gray-100 rounded-full h-1.5 mr-2">
+                <div class="bg-emerald-500 h-1.5 rounded-full" style="width: {{ served_percentage }}%"></div>
+            </div>
+            {{ served_percentage }}% rate
+        </div>
+    </div>
+
+    <!-- Stat Card 3 -->
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow relative overflow-hidden group">
+        <div class="absolute right-0 top-0 h-full w-24 bg-gradient-to-l from-amber-50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+        <div class="flex justify-between items-start mb-4 relative z-10">
+            <div>
+                <p class="text-sm font-bold text-gray-500 uppercase tracking-widest mb-1">Waiting</p>
+                <h3 class="text-3xl font-extrabold text-gray-900">{{ waiting }}</h3>
+            </div>
+            <div class="h-12 w-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-inner border border-amber-100/50">
+                ⌛
+            </div>
+        </div>
+        <div class="text-sm font-medium text-amber-600 flex items-center relative z-10">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+            Requires action
+        </div>
+    </div>
+
+    <!-- Stat Card 4 -->
+    <div class="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 hover:shadow-md transition-shadow relative overflow-hidden group">
+        <div class="absolute right-0 top-0 h-full w-24 bg-gradient-to-l from-rose-50 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+        <div class="flex justify-between items-start mb-4 relative z-10">
+            <div>
+                <p class="text-sm font-bold text-gray-500 uppercase tracking-widest mb-1">Avg Wait</p>
+                <div class="flex items-baseline">
+                    <h3 class="text-3xl font-extrabold text-gray-900">{{ avg_wait }}</h3>
+                    <span class="ml-1 text-sm font-medium text-gray-500">mins</span>
+                </div>
+            </div>
+            <div class="h-12 w-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl shadow-inner border border-rose-100/50">
+                ⏱️
+            </div>
+        </div>
+        <div class="text-sm font-medium text-green-600 flex items-center relative z-10">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"></path></svg>
+            -2 mins from yesterday
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions Section -->
+<div class="mb-10">
+    <h2 class="text-lg font-bold text-gray-900 mb-4 px-1">Quick Actions</h2>
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <a href="#" class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm hover:border-primary/50 hover:shadow-md hover:-translate-y-0.5 transition-all text-center group cursor-pointer">
+            <div class="h-10 w-10 mx-auto bg-primary/10 text-primary rounded-full mb-3 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+            </div>
+            <h3 class="font-semibold text-gray-800 text-sm">Add Category</h3>
+        </a>
+        <a href="#" class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm hover:border-primary/50 hover:shadow-md hover:-translate-y-0.5 transition-all text-center group cursor-pointer">
+            <div class="h-10 w-10 mx-auto bg-primary/10 text-primary rounded-full mb-3 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+            </div>
+            <h3 class="font-semibold text-gray-800 text-sm">Manage Counters</h3>
+        </a>
+        <a href="{% url 'admin_users' %}" class="bg-white p-4 rounded-xl border border-gray-100 shadow-sm hover:border-primary/50 hover:shadow-md hover:-translate-y-0.5 transition-all text-center group cursor-pointer">
+            <div class="h-10 w-10 mx-auto bg-primary/10 text-primary rounded-full mb-3 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+            </div>
+            <h3 class="font-semibold text-gray-800 text-sm">Manage Staff</h3>
+        </a>
+        <a href="{% url 'admin_reset_queue' %}" onclick="return confirm('Are you sure you want to reset all tokens for today? This cannot be undone.')" class="bg-red-50 p-4 rounded-xl border border-red-100 shadow-sm hover:border-red-300 hover:shadow-md hover:-translate-y-0.5 transition-all text-center group cursor-pointer">
+            <div class="h-10 w-10 mx-auto bg-red-100 text-red-600 rounded-full mb-3 flex items-center justify-center group-hover:scale-110 transition-transform">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            </div>
+            <h3 class="font-semibold text-red-700 text-sm">Reset Today's Queue</h3>
+        </a>
+    </div>
+</div>
+
+<!-- Recent Queue History Section -->
+<div class="mb-10">
+    <div class="flex items-center justify-between mb-4 px-1">
+        <h2 class="text-lg font-bold text-gray-900">Recent Queue History</h2>
+        <a href="{% url 'admin_history' %}" class="text-sm font-medium text-primary hover:underline flex items-center">
+            View All
+            <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+        </a>
+    </div>
+    
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+        {% if recent_history %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="bg-gray-50 border-b border-gray-100 text-xs uppercase tracking-wider text-gray-500 font-semibold">
+                        <th class="py-4 px-6">Date Reset</th>
+                        <th class="py-4 px-6 text-center">Total Issued</th>
+                        <th class="py-4 px-6 text-center">Total Served</th>
+                        <th class="py-4 px-6 text-center">Pending Abandoned</th>
+                        <th class="py-4 px-6 text-right">Avg Wait Time</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    {% for hist in recent_history %}
+                    <tr class="hover:bg-gray-50/50 transition-colors">
+                        <td class="py-4 px-6">
+                            <div class="flex items-center">
+                                <span class="h-8 w-8 rounded-full bg-blue-50 text-blue-600 flex justify-center items-center mr-3">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                </span>
+                                <div>
+                                    <p class="text-sm font-bold text-gray-800">{{ hist.reset_at|date:"M d, Y" }}</p>
+                                    <p class="text-xs text-gray-500">{{ hist.reset_at|time:"h:i A" }}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-4 px-6 text-center">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-800">
+                                {{ hist.total_issued }}
+                            </span>
+                        </td>
+                        <td class="py-4 px-6 text-center">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800">
+                                {{ hist.served }}
+                            </span>
+                        </td>
+                        <td class="py-4 px-6 text-center">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800">
+                                {{ hist.pending }}
+                            </span>
+                        </td>
+                        <td class="py-4 px-6 text-right">
+                            <div class="flex items-center justify-end text-sm font-medium text-gray-900">
+                                <svg class="w-4 h-4 text-gray-400 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                {{ hist.avg_wait_minutes }} min{% if hist.avg_wait_minutes != 1 %}s{% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-8 text-center flex flex-col items-center justify-center">
+            <div class="h-16 w-16 bg-gray-50 rounded-full flex items-center justify-center text-gray-400 mb-4">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+            </div>
+            <p class="text-gray-500 font-medium font-sm mb-1">No history logs yet</p>
+            <p class="text-gray-400 text-xs">When you rest the queue, today's performance analytics will be saved here automatically.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- End Overview Dashboard -->
+
+{% endblock %}

@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} User | Token System{% endblock %}
+{% block page_title %}{{ action }} System User{% endblock %}
+
+{% block content %}
+<div class="mb-8">
+    <div class="flex items-center">
+        <a href="{% url 'admin_users' %}" class="inline-flex items-center justify-center h-8 w-8 rounded-full bg-gray-100 text-gray-500 hover:text-gray-900 hover:bg-gray-200 transition-colors mr-4">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        </a>
+        <div>
+            <h2 class="text-xl font-bold text-gray-900 leading-tight">{{ action }} Account</h2>
+            <p class="text-sm font-medium text-gray-500 mt-1">{% if action == 'Create' %}Provision a new identity directly in the custom dashboard.{% else %}Modifying credentials and roles for {{ user_obj.username }}.{% endif %}</p>
+        </div>
+    </div>
+</div>
+
+<div class="max-w-2xl">
+    <form method="POST" action="{% if action == 'Create' %}{% url 'admin_user_create' %}{% else %}{% url 'admin_user_edit' user_obj.id %}{% endif %}">
+        {% csrf_token %}
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            <div class="p-6 md:p-8 space-y-6">
+                
+                <div>
+                    <label class="block mb-2 text-sm font-bold text-gray-900">Username <span class="text-red-500">*</span></label>
+                    <input type="text" name="username" value="{{ user_obj.username }}" required class="block w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary p-3 transition-colors">
+                </div>
+                
+                <div>
+                    <label class="block mb-2 text-sm font-bold text-gray-900">Email Address <span class="text-gray-400 font-normal ml-1">(Optional)</span></label>
+                    <input type="email" name="email" value="{{ user_obj.email }}" class="block w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary p-3 transition-colors">
+                </div>
+                
+                <div>
+                    <label class="block mb-2 text-sm font-bold text-gray-900">{% if action == 'Create' %}Password <span class="text-red-500">*</span>{% else %}Reset Password <span class="text-gray-400 font-normal ml-1">(Leave blank to keep current)</span>{% endif %}</label>
+                    <input type="password" name="password" {% if action == 'Create' %}required{% endif %} class="block w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary p-3 transition-colors">
+                </div>
+                
+                <div>
+                    <label class="block mb-2 text-sm font-bold text-gray-900">System Role</label>
+                    <select name="role" class="block w-full bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-primary focus:border-primary p-3 transition-colors">
+                        <option value="ADMIN" {% if user_obj.role == 'ADMIN' %}selected{% endif %}>Administrator (Full Access)</option>
+                        <option value="STAFF" {% if user_obj.role == 'STAFF' or not user_obj %}selected{% endif %}>Staff Member</option>
+                        <option value="COUNTER" {% if user_obj.role == 'COUNTER' %}selected{% endif %}>Ticket Counter Agent</option>
+                        <option value="DISPLAY" {% if user_obj.role == 'DISPLAY' %}selected{% endif %}>TV Display Device</option>
+                        <option value="DISPENSER" {% if user_obj.role == 'DISPENSER' %}selected{% endif %}>Token Dispenser Unit</option>
+                    </select>
+                </div>
+
+                {% if action == 'Edit' %}
+                <div class="pt-2">
+                    <label class="inline-flex items-center cursor-pointer">
+                        <input type="checkbox" name="is_active" {% if user_obj.is_active %}checked{% endif %} class="sr-only peer">
+                        <div class="relative w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-emerald-300 rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-500"></div>
+                        <span class="ms-3 text-sm font-bold text-gray-900">Account is Active <span class="text-gray-500 font-medium ml-1">(User can log in)</span></span>
+                    </label>
+                </div>
+                {% endif %}
+                
+            </div>
+            
+            <!-- Footer -->
+            <div class="bg-gray-50 border-t border-gray-200 px-8 py-5 flex items-center justify-end space-x-4">
+                <a href="{% url 'admin_users' %}" class="text-sm font-bold text-gray-500 hover:text-gray-900 transition-colors">Cancel</a>
+                <button type="submit" class="bg-primary hover:bg-indigo-700 text-white font-bold py-2.5 px-6 rounded-lg shadow-sm shadow-primary/30 transition-all focus:ring-4 focus:ring-primary/20">
+                    {% if action == 'Create' %}Create User{% else %}Save Changes{% endif %}
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+{% endblock %}

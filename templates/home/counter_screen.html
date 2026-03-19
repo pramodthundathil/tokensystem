@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Counter Screen - Token System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .token-card { transition: all 0.3s ease; }
+        .token-card:hover { transform: translateY(-3px); box-shadow: 0 10px 20px -3px rgba(0,0,0,0.1); }
+
+        /* highlight animation for newly arrived tokens */
+        @keyframes pop-in {
+            0%  { transform: scale(0.85); opacity: 0; }
+            70% { transform: scale(1.04); }
+            100%{ transform: scale(1); opacity: 1; }
+        }
+        .pop-in { animation: pop-in 0.35s ease both; }
+
+        /* pulse the "now serving" ring while active */
+        @keyframes ring-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(37,99,235,0.35); }
+            50%       { box-shadow: 0 0 0 16px rgba(37,99,235,0); }
+        }
+        .ring-pulse { animation: ring-pulse 2s infinite; }
+
+        /* WS status dot */
+        .dot-live  { background: #22c55e; }
+        .dot-retry { background: #f59e0b; }
+        .dot-dead  { background: #ef4444; }
+        @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+        .ws-dot { width:9px; height:9px; border-radius:50%; animation: blink 2s infinite; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col font-sans">
+
+    <!-- ── Navbar ── -->
+    <nav class="bg-white shadow-md px-6 py-3 flex justify-between items-center">
+        <div class="flex items-center gap-3">
+            <svg class="text-blue-600 w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+            <h1 class="text-xl font-bold text-blue-600">Counter Interface</h1>
+        </div>
+        <div class="flex items-center gap-5">
+            <!-- WebSocket live indicator -->
+            <div class="flex items-center gap-2 text-sm text-gray-500">
+                <span class="ws-dot dot-live" id="ws-dot"></span>
+                <span id="ws-status">Connecting…</span>
+            </div>
+            <span class="text-gray-600 text-sm font-medium">
+                Signed in as: <span class="text-gray-900 font-semibold">{{ request.user.username }}</span>
+            </span>
+            <a href="{% url 'logout' %}" class="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg text-sm font-semibold transition">
+                Logout
+            </a>
+        </div>
+    </nav>
+
+    <!-- ── Flash messages ── -->
+    {% if messages %}
+    <div class="px-6 pt-4">
+        {% for msg in messages %}
+        <div class="bg-yellow-50 border border-yellow-200 text-yellow-800 rounded-lg px-4 py-3 text-sm font-medium mb-2">
+            {{ msg }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- ── Main 3-column grid ── -->
+    <main class="flex-grow p-6 grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+
+        <!-- LEFT: Waiting Queue -->
+        <div class="bg-white rounded-2xl shadow-md flex flex-col" style="min-height:520px;">
+            <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+                <h2 class="font-semibold text-gray-600 uppercase tracking-wider text-sm">Waiting Queue</h2>
+                <span class="bg-orange-100 text-orange-600 font-bold text-xs px-3 py-1 rounded-full">
+                    {{ waiting_count }} waiting
+                </span>
+            </div>
+            <div class="flex-1 overflow-y-auto p-4 space-y-2" id="waiting-list">
+                {% if waiting_tokens %}
+                    {% for token in waiting_tokens %}
+                    <div class="flex items-center justify-between rounded-xl px-4 py-3 border token-card
+                        {% if forloop.first %}bg-blue-50 border-blue-300{% else %}bg-gray-50 border-gray-100{% endif %}">
+                        <span class="text-2xl font-extrabold {% if forloop.first %}text-blue-600{% else %}text-gray-700{% endif %}">
+                            {{ token.token_number }}
+                        </span>
+                        <span class="text-xs font-semibold px-2 py-1 rounded-full
+                            {% if forloop.first %}bg-blue-100 text-blue-600{% else %}text-gray-400 bg-gray-100{% endif %}">
+                            {% if forloop.first %}Next{% else %}#{{ forloop.counter }}{% endif %}
+                        </span>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="flex flex-col items-center justify-center h-48 gap-2 text-gray-400">
+                        <svg class="w-10 h-10 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+                        <p class="text-sm">Queue is clear</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- CENTER: Active Call -->
+        <div class="bg-white rounded-2xl shadow-md flex flex-col items-center justify-center gap-6 py-10 px-6" style="min-height:520px;">
+            <p class="text-xs uppercase tracking-widest text-gray-400 font-semibold">You Are Currently Serving</p>
+
+            <!-- Token ring -->
+            <div class="w-48 h-48 rounded-full border-8 flex items-center justify-center token-card
+                {% if my_token %}border-blue-500 bg-blue-50 ring-pulse{% else %}border-gray-200 bg-gray-50{% endif %}">
+                <span class="text-6xl font-black {% if my_token %}text-blue-600{% else %}text-gray-300{% endif %}">
+                    {% if my_token %}{{ my_token.token_number }}{% else %}--{% endif %}
+                </span>
+            </div>
+
+            <p class="text-sm text-gray-400">
+                Counter: <span class="font-semibold text-gray-700">{{ request.user.username }}</span>
+            </p>
+
+            <!-- Call Next -->
+            <form method="post" action="{% url 'counter_call_next' %}" class="w-full">
+                {% csrf_token %}
+                <button type="submit"
+                    class="w-full bg-blue-600 hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed
+                           text-white text-lg font-bold py-4 rounded-xl shadow transition-colors flex items-center justify-center gap-2"
+                    {% if not waiting_tokens %}disabled{% endif %}>
+                    <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+                    </svg>
+                    Call Next Token
+                </button>
+            </form>
+
+            <!-- Recall current -->
+            {% if my_token %}
+            <form method="post" action="{% url 'counter_recall' my_token.id %}" class="w-full">
+                {% csrf_token %}
+                <button type="submit"
+                    class="w-full bg-orange-50 hover:bg-orange-100 border border-orange-300
+                           text-orange-600 font-semibold py-3 rounded-xl transition flex items-center justify-center gap-2 text-sm">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    Recall Token {{ my_token.token_number }}
+                </button>
+            </form>
+
+            <form method="post" action="{% url 'counter_serve_done' my_token.id %}" class="w-full">
+                {% csrf_token %}
+                <button type="submit"
+                    class="w-full bg-green-50 hover:bg-green-100 border border-green-300
+                           text-green-700 font-semibold py-3 rounded-xl transition flex items-center justify-center gap-2 text-sm">
+                    <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                    </svg>
+                    Mark as Served &amp; Done
+                </button>
+            </form>
+            {% endif %}
+
+            <p class="text-xs text-gray-300 mt-2">Page auto-refreshes when new tokens arrive</p>
+        </div>
+
+        <!-- RIGHT: Call History -->
+        <div class="bg-white rounded-2xl shadow-md flex flex-col" style="min-height:520px;">
+            <div class="px-6 py-4 border-b border-gray-100">
+                <h2 class="font-semibold text-gray-600 uppercase tracking-wider text-sm">Call History</h2>
+                <p class="text-xs text-gray-400 mt-0.5">Last 10 called tokens</p>
+            </div>
+            <div class="flex-1 overflow-y-auto p-4 space-y-2">
+                {% if called_tokens %}
+                    {% for token in called_tokens %}
+                    <div class="flex items-center justify-between rounded-xl px-4 py-3 border token-card
+                        {% if token.counter == request.user %}bg-blue-50 border-blue-200{% else %}bg-gray-50 border-gray-100{% endif %}">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xl font-extrabold {% if token.counter == request.user %}text-blue-600{% else %}text-gray-700{% endif %}">
+                                {{ token.token_number }}
+                            </span>
+                            <div>
+                                <p class="text-xs text-gray-500">by {{ token.counter.username|default:"Counter" }}</p>
+                                <p class="text-xs text-gray-400">{{ token.called_at|date:"h:i A" }}</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <form method="post" action="{% url 'counter_recall' token.id %}">
+                                {% csrf_token %}
+                                <button type="submit"
+                                    class="text-orange-500 hover:text-orange-700 border border-orange-200 hover:bg-orange-50
+                                           text-xs font-semibold px-2 py-1.5 rounded-lg transition">
+                                    ↻ Recall
+                                </button>
+                            </form>
+                            <form method="post" action="{% url 'counter_serve_done' token.id %}">
+                                {% csrf_token %}
+                                <button type="submit"
+                                    class="text-green-600 hover:text-green-800 border border-green-200 hover:bg-green-50
+                                           text-xs font-semibold px-2 py-1.5 rounded-lg transition">
+                                    ✓ Done
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="flex flex-col items-center justify-center h-48 gap-2 text-gray-400">
+                        <svg class="w-10 h-10 opacity-30" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                        <p class="text-sm">No tokens called yet.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+    </main>
+
+    <!-- ── WebSocket: auto-reload on any token event ── -->
+    <script>
+        const dot    = document.getElementById('ws-dot');
+        const status = document.getElementById('ws-status');
+
+        const proto  = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+        const wsUrl  = `${proto}//${window.location.host}/ws/tokens/`;
+
+        let reloadPending = false;
+
+        function setDot(state) {
+            dot.className = 'ws-dot ' + { live:'dot-live', retry:'dot-retry', dead:'dot-dead' }[state];
+            status.textContent = { live:'Live', retry:'Reconnecting…', dead:'Disconnected' }[state];
+        }
+
+        function connect() {
+            setDot('retry');
+            const ws = new WebSocket(wsUrl);
+
+            ws.onopen = () => {
+                setDot('live');
+                console.log('[WS] Connected');
+            };
+
+            ws.onmessage = (e) => {
+                const msg = JSON.parse(e.data);
+                console.log('[WS] Event:', msg.action);
+
+                // Reload the page so Django renders fresh data
+                // Slight delay avoids double-reload when multiple events fire together
+                if (!reloadPending) {
+                    reloadPending = true;
+                    setTimeout(() => { window.location.reload(); }, 600);
+                }
+            };
+
+            ws.onclose = () => {
+                setDot('dead');
+                console.warn('[WS] Closed — retrying in 4s');
+                setTimeout(connect, 4000);
+            };
+
+            ws.onerror = () => setDot('retry');
+        }
+
+        connect();
+    </script>
+</body>
+</html>

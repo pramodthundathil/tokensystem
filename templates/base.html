@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" class="bg-gray-50 text-gray-900">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Token System Admin Dashboard{% endblock %}</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#4f46e5',
+                        brand: '#0f172a',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Outfit', sans-serif; }
+    </style>
+</head>
+<body class="flex h-screen overflow-hidden bg-gray-50">
+
+    <!-- Sidebar -->
+    <aside class="w-64 bg-white border-r border-gray-100 flex flex-col hidden md:flex shadow-sm z-10">
+        <div class="h-20 flex items-center px-8 border-b border-gray-50">
+            <h2 class="text-2xl font-extrabold tracking-tight text-gray-900">Token<span class="text-primary">Sys</span></h2>
+        </div>
+        <nav class="flex-1 px-4 py-6 space-y-2 overflow-y-auto">
+            <h3 class="px-4 text-xs font-bold text-gray-400 uppercase tracking-wider mb-4 mt-2">Main Menu</h3>
+            <a href="{% url 'admin_dashboard' %}" class="flex items-center px-4 py-3 {% if current_tab == 'overview' %}bg-primary/5 text-primary rounded-xl font-semibold{% else %}text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium{% endif %} transition-all group">
+                <svg class="w-5 h-5 mr-3 {% if current_tab != 'overview' %}text-gray-400 group-hover:text-primary{% endif %} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                Overview
+            </a>
+            <a href="{% url 'admin_users' %}" class="flex items-center px-4 py-3 {% if current_tab == 'users' %}bg-primary/5 text-primary rounded-xl font-semibold{% else %}text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium{% endif %} transition-all group">
+                <svg class="w-5 h-5 mr-3 {% if current_tab != 'users' %}text-gray-400 group-hover:text-primary{% endif %} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                Users & Staff
+            </a>
+            <a href="{% url 'admin_config' %}" class="flex items-center px-4 py-3 {% if current_tab == 'config' %}bg-primary/5 text-primary rounded-xl font-semibold{% else %}text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium{% endif %} transition-all group">
+                <svg class="w-5 h-5 mr-3 {% if current_tab != 'config' %}text-gray-400 group-hover:text-primary{% endif %} transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                System Config
+            </a>
+            
+            <h3 class="px-4 text-xs font-bold text-gray-400 uppercase tracking-wider mb-4 mt-8">Advanced</h3>
+            <a href="/admin/" class="flex items-center px-4 py-3 text-gray-500 hover:bg-gray-50 hover:text-gray-900 rounded-xl font-medium transition-all group">
+                <svg class="w-5 h-5 mr-3 text-gray-400 group-hover:text-primary transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                Django Admin
+            </a>
+        </nav>
+        <div class="p-4 border-t border-gray-50">
+            <a href="{% url 'logout' %}" class="flex items-center px-4 py-3 text-gray-500 hover:bg-red-50 hover:text-red-600 rounded-xl font-medium transition-all group">
+                <svg class="w-5 h-5 mr-3 text-gray-400 group-hover:text-red-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                Logout
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="flex-1 flex flex-col overflow-hidden bg-gray-50/30">
+        <!-- Topbar -->
+        <header class="h-20 bg-white/80 backdrop-blur-md border-b border-gray-100 flex items-center justify-between px-8 shrink-0 sticky top-0 z-20">
+            <div class="flex items-center">
+                <h1 class="text-2xl font-bold text-gray-800 tracking-tight">{% block page_title %}Overview{% endblock %}</h1>
+            </div>
+            <div class="flex items-center space-x-6">
+                <!-- Notifications (Mock) -->
+                <button class="relative p-2 text-gray-400 hover:text-gray-500 transition-colors">
+                    <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                    <span class="absolute top-1 right-1 flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-red-500 border border-white"></span>
+                    </span>
+                </button>
+                
+                <div class="flex items-center pl-6 border-l border-gray-200">
+                    <div class="text-right hidden sm:block mr-3">
+                        <p class="text-sm font-bold text-gray-900 leading-none">{{ request.user.username|title }}</p>
+                        <p class="text-xs text-primary font-semibold mt-1">{{ request.user.role }}</p>
+                    </div>
+                    <div class="h-10 w-10 rounded-full bg-gradient-to-tr from-primary to-indigo-400 text-white flex items-center justify-center font-bold shadow-md shadow-primary/20 cursor-pointer">
+                        {{ request.user.username|make_list|first|upper }}
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Body -->
+        <main class="flex-1 overflow-y-auto p-8">
+            <div class="max-w-7xl mx-auto space-y-8">
+                {% if messages %}
+                    <div class="space-y-3 mb-8">
+                    {% for message in messages %}
+                        <div class="p-4 rounded-xl border {% if message.tags == 'success' %}bg-green-50/50 border-green-200 text-green-800 shadow-sm shadow-green-100{% elif message.tags == 'error' %}bg-red-50/50 border-red-200 text-red-800 shadow-sm shadow-red-100{% else %}bg-blue-50/50 border-blue-200 text-blue-800 shadow-sm shadow-blue-100{% endif %} flex items-center backdrop-blur-sm">
+                            <span class="font-semibold text-sm">{{ message }}</span>
+                        </div>
+                    {% endfor %}
+                    </div>
+                {% endif %}
+                
+                {% block content %}
+                {% endblock %}
+            </div>
+        </main>
+    </div>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
